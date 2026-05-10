@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tracker · Uber & Carro 2026</title>
+<style>
+:root {
+  --bg:#f0f2f0;--surf:#fff;--card:#fff;--line:#dde3dd;--line2:#e8ece8;
+  --lime:#267300;--lime-d:#1c5400;--lime-bg:#e8f5e0;
+  --gold:#a06800;--gold-bg:#fdf2dc;--red:#c41e1e;--red-bg:#fce8e8;
+  --text:#0e160e;--sub:#6a7e6a;--soft:#3a4e3a;--r:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;padding-bottom:90px}
+.topbar{background:var(--lime);padding:13px 18px 11px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.tb-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.tb-date{font-size:11px;color:#c8f0a0;font-weight:500}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--line);display:flex;align-items:center;padding:10px 14px 16px;z-index:200;gap:10px}
+.bnav-btn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--soft);font-size:22px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s;user-select:none}
+.bnav-btn:active{background:var(--lime-bg);color:var(--lime);transform:scale(.95)}
+.bnav-btn.disabled{opacity:.2;pointer-events:none}
+.bnav-center{flex:1;background:var(--lime-bg);border:1px solid var(--lime-d);border-radius:12px;padding:10px 14px;text-align:center;cursor:pointer}
+.bnav-month{font-size:20px;font-weight:700;color:var(--lime);line-height:1}
+.bnav-dots{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.bnav-dot{width:5px;height:5px;border-radius:50%;background:var(--line);transition:background .2s}
+.bnav-dot.cur{background:var(--lime);width:14px;border-radius:3px}
+.bnav-dot.filled{background:var(--soft)}
+.page{display:none}.page.active{display:block}
+.wrap{max-width:600px;margin:0 auto;padding:20px 14px}
+.month-head{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.month-name{font-size:34px;font-weight:800;color:var(--text);line-height:1;margin-bottom:12px}
+.month-name span{color:var(--lime)}
+.month-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ms-field{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:border-color .2s}
+.ms-field:focus-within{border-color:var(--lime)}
+.ms-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sub);margin-bottom:5px}
+.ms-row{display:flex;align-items:center;gap:4px}
+.ms-curr{font-size:12px;color:var(--sub)}
+.ms-inp{background:transparent;border:none;outline:none;color:var(--text);font-size:20px;font-weight:700;width:100%;-moz-appearance:textfield}
+.ms-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:10px}
+.hero-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.hero-amount{font-size:44px;font-weight:800;color:var(--lime);line-height:1;margin-bottom:14px}
+.prog-track{background:var(--line);border-radius:99px;height:6px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(to right,var(--lime-d),var(--lime));transition:width .4s ease}
+.hero-foot{display:flex;justify-content:space-between}
+.hero-pct{font-size:12px;font-weight:700;color:var(--lime)}
+.hero-goal{font-size:11px;color:var(--sub)}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 11px}
+.kpi-lbl{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sub);margin-bottom:6px}
+.kpi-val{font-size:20px;font-weight:800;line-height:1}
+.c-lime{color:var(--lime)}.c-gold{color:var(--gold)}.c-red{color:var(--red)}.c-text{color:var(--text)}
+.kpi-note{font-size:10px;color:var(--sub);margin-top:3px}
+.sec-head{display:flex;align-items:center;gap:10px;margin:24px 0 12px}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--sub);white-space:nowrap}
+.sec-line{flex:1;height:1px;background:var(--line)}
+.sec-badge{font-size:10px;font-weight:600;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.wk-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;cursor:pointer;user-select:none;border-bottom:1px solid var(--line);gap:10px}
+.wk-head:active{background:#f5f7f5}
+.wk-left{display:flex;align-items:center;gap:10px}
+.wk-badge-num{width:34px;height:34px;border-radius:8px;background:var(--lime);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wk-title{font-size:13px;font-weight:700;color:var(--text)}
+.wk-period-row{display:flex;align-items:center;gap:4px;margin-top:3px}
+.wk-p-inp{background:transparent;border:none;border-bottom:1px dashed var(--line);color:var(--sub);font-size:11px;outline:none;width:50px;padding-bottom:1px;transition:border-color .2s,color .2s}
+.wk-p-inp:focus{border-color:var(--lime);color:var(--text)}
+.wk-p-sep{font-size:11px;color:var(--line)}
+.wk-right{display:flex;align-items:center;gap:8px}
+.wk-total{font-size:18px;font-weight:800;color:var(--text)}
+.wk-chip{font-size:9px;font-weight:700;letter-spacing:.5px;padding:4px 9px;border-radius:20px;white-space:nowrap}
+.wk-chip.empty{background:var(--line);color:var(--sub)}
+.wk-chip.going{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold)}
+.wk-chip.done{background:var(--lime-bg);color:var(--lime);border:1px solid var(--lime)}
+.chv{font-size:11px;color:var(--sub);transition:transform .2s;flex-shrink:0}
+.wk.closed .chv{transform:rotate(-90deg)}
+.wk.closed .wk-body{display:none}
+.day-blk{border-bottom:1px solid var(--line2);padding:12px 15px}
+.day-blk:last-of-type{border-bottom:none}
+.day-blk.off{opacity:.4;pointer-events:none}
+.day-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.d-dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex-shrink:0;transition:background .2s}
+.d-dot.on{background:var(--lime)}
+.d-name-inp{flex:1;background:transparent;border:none;border-bottom:1px dashed transparent;color:var(--text);font-size:14px;font-weight:700;outline:none;min-width:0;transition:border-color .2s}
+.d-name-inp:focus{border-color:var(--lime)}
+.d-name-inp:disabled{color:var(--sub)}
+.d-tag{font-size:9px;font-weight:700;letter-spacing:.5px;padding:4px 10px;border-radius:20px;flex-shrink:0;cursor:pointer;user-select:none;transition:all .15s}
+.d-tag.pico{background:var(--line);color:var(--sub)}
+.d-tag.extra{background:var(--lime-bg);color:var(--lime);border:1px solid var(--lime)}
+.d-tag.holiday{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.d-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:6px}
+.d-inp-box{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;transition:border-color .2s}
+.d-inp-box:focus-within{border-color:var(--lime)}
+.d-inp-box.b-gold:focus-within{border-color:var(--gold)}
+.d-inp-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin-bottom:5px}
+.d-inp-box.b-gold .d-inp-lbl{color:var(--gold)}
+.d-inp-row{display:flex;align-items:center;gap:4px}
+.d-inp-sym{font-size:12px;color:var(--sub);flex-shrink:0}
+.d-inp{background:transparent;border:none;outline:none;color:var(--text);font-size:18px;font-weight:700;width:100%;-moz-appearance:textfield}
+.d-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.d-inp::placeholder{color:var(--line);font-weight:400;font-size:15px}
+.d-inp.vl{color:var(--lime)}.d-inp.vg{color:var(--gold)}
+.d-result{display:flex;justify-content:space-between;align-items:center;padding-top:6px}
+.d-res-lbl{font-size:11px;color:var(--sub)}
+.d-res-val{font-size:16px;font-weight:800}
+.d-res-val.pos{color:var(--lime)}.d-res-val.zero{color:var(--sub)}.d-res-val.neg{color:var(--red)}
+.wk-sum{background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+.wk-sum-item{padding:12px;text-align:center}
+.wk-sum-lbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin-bottom:5px}
+.wk-sum-val{font-size:17px;font-weight:800}
+.extras-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.extras-head{padding:13px 15px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);user-select:none}
+.extras-head:active{background:#f5f7f5}
+.extras-head-left{display:flex;align-items:center;gap:10px}
+.extras-icon{font-size:18px}
+.extras-title{font-size:14px;font-weight:700;color:var(--text)}
+.extras-total{font-size:18px;font-weight:800}
+.extras-body{padding:14px 15px;display:none}
+.extras-body.open{display:block}
+.extra-item{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.extra-desc-inp,.extra-val-inp{background:var(--bg);border:1px solid var(--line);border-radius:9px;outline:none;color:var(--text);font-size:13px;font-weight:500;transition:border-color .2s}
+.extra-desc-inp:focus,.extra-val-inp:focus{border-color:var(--lime)}
+.extra-desc-inp{flex:1;padding:9px 11px;min-width:0}
+.extra-val-inp{width:90px;padding:9px 10px;text-align:right;-moz-appearance:textfield}
+.extra-val-inp::-webkit-inner-spin-button{-webkit-appearance:none}
+.btn-add-extra{background:var(--lime-bg);border:1px dashed var(--lime);color:var(--lime);border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;transition:background .2s}
+.btn-del-extra{background:transparent;border:none;color:var(--sub);font-size:20px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1;flex-shrink:0}
+.result-card{background:var(--card);border:2px solid var(--lime);border-radius:var(--r);padding:22px 18px;margin-top:10px}
+.result-tag{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--lime);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.result-tag::after{content:'';flex:1;height:1px;background:var(--line)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.rg-lbl{font-size:10px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.rg-val{font-size:22px;font-weight:800}
+.result-div{border-top:1px solid var(--line);padding-top:18px}
+.result-tot-lbl{font-size:12px;color:var(--soft);margin-bottom:6px}
+.result-tot-val{font-size:46px;font-weight:800;color:var(--text);line-height:1}
+.result-status{margin-top:10px;font-size:12px;font-weight:700;padding:8px 14px;border-radius:8px;display:inline-block}
+.rs-idle{background:var(--line);color:var(--sub)}
+.rs-ok{background:var(--lime-bg);color:var(--lime);border:1px solid var(--lime)}
+.rs-warn{background:var(--gold-bg);color:var(--gold)}
+.rs-danger{background:var(--red-bg);color:var(--red)}
+.act-row{text-align:center;margin-top:20px}
+.btn-clr{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:10px 22px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.saved-lbl{font-size:10px;color:var(--lime);font-weight:700;letter-spacing:1px;text-align:center;margin-top:8px;opacity:0;transition:opacity .3s}
+.saved-lbl.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="tb-title">🚗 UBER & CARRO 2026</span>
+  <span class="tb-date" id="tbDate"></span>
+</div>
+<div id="pagesContainer"></div>
+<div class="bottom-nav">
+  <div class="bnav-btn disabled" id="bnavPrev" onclick="navMonth(-1)">‹</div>
+  <div class="bnav-center">
+    <div class="bnav-month" id="bnavLabel">Maio</div>
+    <div class="bnav-dots" id="bnavDots"></div>
+  </div>
+  <div class="bnav-btn" id="bnavNext" onclick="navMonth(1)">›</div>
+</div>
+<script>
+const SALARIO=600,PARCELA_DEFAULT=1200,KEY='ubertracker_2026_v2';
+const MONTHS=[
+  {id:'maio',label:'Maio',num:5},{id:'jun',label:'Junho',num:6},
+  {id:'jul',label:'Julho',num:7},{id:'ago',label:'Agosto',num:8},
+  {id:'set',label:'Setembro',num:9},{id:'out',label:'Outubro',num:10},
+  {id:'nov',label:'Novembro',num:11},{id:'dez',label:'Dezembro',num:12}
+];
+
+function genWeeks(mid){
+  if(mid==='maio'){
+    return[
+      {id:'w1',num:'01',start:'05/05',end:'09/05',days:[
+        {id:'d1',name:'Seg 05/05',extra:false,holiday:false},
+        {id:'d2',name:'Ter 06/05',extra:false,holiday:false},
+        {id:'d3',name:'Qua 07/05',extra:false,holiday:false},
+        {id:'d4',name:'Qui 08/05',extra:true,holiday:false},
+        {id:'d5',name:'Sex 09/05',extra:true,holiday:false}
+      ]},
+      {id:'w2',num:'02',start:'12/05',end:'16/05',days:[
+        {id:'d6',name:'Seg 12/05',extra:false,holiday:false},
+        {id:'d7',name:'Ter 13/05',extra:false,holiday:false},
+        {id:'d8',name:'Qua 14/05',extra:false,holiday:false},
+        {id:'d9',name:'Qui 15/05',extra:true,holiday:false},
+        {id:'d10',name:'Sex 16/05',extra:true,holiday:false}
+      ]},
+      {id:'w3',num:'03',start:'19/05',end:'23/05',days:[
+        {id:'d11',name:'Seg 19/05',extra:false,holiday:false},
+        {id:'d12',name:'Ter 20/05',extra:false,holiday:false},
+        {id:'d13',name:'Qua 21/05',extra:false,holiday:false},
+        {id:'d14',name:'Qui 22/05',extra:true,holiday:false},
+        {id:'d15',name:'Sex 23/05',extra:true,holiday:false}
+      ]},
+      {id:'w4',num:'04',start:'26/05',end:'28/05',days:[
+        {id:'d16',name:'Seg 26/05',extra:false,holiday:false},
+        {id:'d17',name:'Ter 27/05',extra:true,holiday:false},
+        {id:'d18',name:'Qua 28/05',extra:false,holiday:false}
+      ]}
+    ];
+  }
+  const m=MONTHS.find(x=>x.id===mid);
+  const ns=['Seg','Ter','Qua','Qui','Sex'];
+  const ss=[1,8,15,22],es=[5,12,19,26];
+  return ss.map((s,i)=>({
+    id:'w'+(i+1),num:String(i+1).padStart(2,'0'),
+    start:String(s).padStart(2,'0')+'/'+String(m.num).padStart(2,'0'),
+    end:String(es[i]).padStart(2,'0')+'/'+String(m.num).padStart(2,'0'),
+    days:ns.map((n,d)=>({
+      id:'d'+(i*5+d+1),
+      name:n+' '+String(s+d).padStart(2,'0')+'/'+String(m.num).padStart(2,'0'),
+      extra:d>=3,holiday:false
+    }))
+  }));
+}
+
+function defaultState(){
+  const s={activeMonth:'maio',months:{}};
+  MONTHS.forEach(m=>{s.months[m.id]={parcela:PARCELA_DEFAULT,meta:600,weeks:genWeeks(m.id),vals:{},extras:[],despesas:[]};});
+  return s;
+}
+
+function loadState(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(KEY));
+    if(raw&&raw.months){MONTHS.forEach(m=>{if(!raw.months[m.id])raw.months[m.id]=defaultState().months[m.id];});return raw;}
+  }catch(e){}
+  return defaultState();
+}
+
+function saveState(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  const b=document.getElementById('savedBadge_'+state.activeMonth);
+  if(b){b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2000);}
+}
+
+let state=loadState();
+
+function brl(v){return'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function brlS(v){return'R$ '+Math.round(v).toLocaleString('pt-BR');}
+function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
+
+function buildPage(mid){
+  const m=MONTHS.find(x=>x.id===mid),ms=state.months[mid];
+  return`<div class="wrap">
+  <div class="month-head">
+    <div class="month-name">${m.label} <span>'26</span></div>
+    <div class="month-settings">
+      <div class="ms-field"><div class="ms-label">💳 Parcela</div><div class="ms-row"><span class="ms-curr">R$</span><input class="ms-inp" type="number" min="0" step="10" value="${ms.parcela}" onchange="updParcela('${mid}',this.value)"></div></div>
+      <div class="ms-field"><div class="ms-label">🎯 Meta Uber</div><div class="ms-row"><span class="ms-curr">R$</span><input class="ms-inp" type="number" min="0" step="10" value="${ms.meta}" onchange="updMeta('${mid}',this.value)"></div></div>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="hero-label">UBER LÍQUIDO ACUMULADO</div>
+    <div class="hero-amount" id="hero_${mid}">R$ 0,00</div>
+    <div class="prog-track"><div class="prog-fill" id="fill_${mid}" style="width:0%"></div></div>
+    <div class="hero-foot"><span class="hero-pct" id="pct_${mid}">0%</span><span class="hero-goal" id="goal_${mid}">meta R$ ${ms.meta}</span></div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-lbl">Uber Líq.</div><div class="kpi-val c-lime" id="kUber_${mid}">R$ 0</div><div class="kpi-note" id="kNote_${mid}">meta R$ ${ms.meta}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Salário</div><div class="kpi-val c-gold">R$ 600</div><div class="kpi-note">fixo</div></div>
+    <div class="kpi"><div class="kpi-lbl">Falta</div><div class="kpi-val c-red" id="kFalta_${mid}">R$ ${ms.meta}</div><div class="kpi-note">para meta</div></div>
+  </div>
+  <div class="sec-head"><span class="sec-lbl">Semanas</span><div class="sec-line"></div></div>
+  ${ms.weeks.map(w=>buildWeek(mid,w)).join('')}
+  <div class="sec-head"><span class="sec-lbl">Despesas do Carro</span><div class="sec-line"></div><span class="sec-badge c-red" id="despTotal_${mid}">R$ 0</span></div>
+  <div class="extras-card">
+    <div class="extras-head" onclick="toggleBody('despBody_${mid}')">
+      <div class="extras-head-left"><span class="extras-icon">🚗</span><span class="extras-title">Seguro, revisão, etc.</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="extras-total c-red" id="despCard_${mid}">R$ 0,00</span><span class="chv">▾</span></div>
+    </div>
+    <div class="extras-body" id="despBody_${mid}">${buildItems(mid,'despesas')}</div>
+  </div>
+  <div class="sec-head"><span class="sec-lbl">Resultado Final</span><div class="sec-line"></div></div>
+  <div class="result-card">
+    <div class="result-tag">resumo do mês</div>
+    <div class="result-grid">
+      <div><div class="rg-lbl">Uber bruto</div><div class="rg-val c-lime" id="rBruto_${mid}">R$ 0</div></div>
+      <div><div class="rg-lbl">Combustível</div><div class="rg-val c-red" id="rFuel_${mid}">R$ 0</div></div>
+      <div><div class="rg-lbl">Uber líquido</div><div class="rg-val c-lime" id="rLiq_${mid}">R$ 0</div></div>
+      <div><div class="rg-lbl">Despesas carro</div><div class="rg-val c-red" id="rDesp_${mid}">R$ 0</div></div>
+      <div><div class="rg-lbl">Salário</div><div class="rg-val c-gold">R$ 600</div></div>
+    </div>
+    <div class="result-div">
+      <div class="result-tot-lbl" id="rLbl_${mid}">Total disponível para parcela (${brl(ms.parcela)})</div>
+      <div class="result-tot-val" id="rTotal_${mid}">R$ 600</div>
+      <div class="result-status rs-idle" id="rStatus_${mid}">Aguardando lançamentos</div>
+    </div>
+  </div>
+  <div class="act-row"><button class="btn-clr" onclick="resetMonth('${mid}')">Limpar mês</button></div>
+  <div class="saved-lbl" id="savedBadge_${mid}">✓ Salvo</div>
+</div>`;
+}
+
+function buildWeek(mid,week){
+  const ms=state.months[mid];
+  return`<div class="wk" id="wk_${mid}_${week.id}">
+  <div class="wk-head" onclick="toggleWeek(event,'${mid}','${week.id}')">
+    <div class="wk-left">
+      <div class="wk-badge-num">${week.num}</div>
+      <div>
+        <div class="wk-title">Semana ${week.num}</div>
+        <div class="wk-period-row">
+          <input class="wk-p-inp" type="text" maxlength="5" value="${week.start}" onclick="event.stopPropagation()" onchange="updWkP('${mid}','${week.id}','start',this.value)">
+          <span class="wk-p-sep">→</span>
+          <input class="wk-p-inp" type="text" maxlength="5" value="${week.end}" onclick="event.stopPropagation()" onchange="updWkP('${mid}','${week.id}','end',this.value)">
+        </div>
+      </div>
+    </div>
+    <div class="wk-right">
+      <span class="wk-total" id="wkT_${mid}_${week.id}">R$ 0</span>
+      <span class="wk-chip empty" id="wkC_${mid}_${week.id}">vazio</span>
+      <span class="chv">▾</span>
+    </div>
+  </div>
+  <div class="wk-body">
+    ${week.days.map(d=>buildDay(mid,d,ms.vals)).join('')}
+    <div class="wk-sum">
+      <div class="wk-sum-item"><div class="wk-sum-lbl">Bruto</div><div class="wk-sum-val c-lime" id="wsB_${mid}_${week.id}">R$ 0</div></div>
+      <div class="wk-sum-item"><div class="wk-sum-lbl">Combust.</div><div class="wk-sum-val c-gold" id="wsF_${mid}_${week.id}">R$ 0</div></div>
+      <div class="wk-sum-item"><div class="wk-sum-lbl">Líquido</div><div class="wk-sum-val c-text" id="wsL_${mid}_${week.id}">R$ 0</div></div>
+    </div>
+  </div>
+</div>`;
+}
+
+function buildDay(mid,day,vals){
+  const u=parseFloat(vals[day.id+'_u'])||0,f=parseFloat(vals[day.id+'_f'])||0,liq=u-f;
+  const tc=day.holiday?'holiday':day.extra?'extra':'pico';
+  const tl=day.holiday?'FERIADO':day.extra?'EXTRA':'PICO';
+  const rc=u===0&&f===0?'zero':liq<0?'neg':'pos';
+  const rv=u===0&&f===0?'—':brl(liq);
+  return`<div class="day-blk${day.holiday?' off':''}" id="db_${mid}_${day.id}">
+  <div class="day-top">
+    <div class="d-dot${u>0?' on':''}" id="dot_${mid}_${day.id}"></div>
+    <input class="d-name-inp" type="text" value="${day.name}" ${day.holiday?'disabled':''} onchange="updName('${mid}','${day.id}',this.value)">
+    <span class="d-tag ${tc}" id="tag_${mid}_${day.id}" onclick="cycleTag('${mid}','${day.id}')">${tl}</span>
+  </div>
+  <div class="d-grid" ${day.holiday?'style="opacity:.3;pointer-events:none"':''}>
+    <div class="d-inp-box">
+      <div class="d-inp-lbl">💰 Uber ganho</div>
+      <div class="d-inp-row"><span class="d-inp-sym">R$</span>
+        <input class="d-inp${u>0?' vl':''}" type="number" min="0" step="0.01" placeholder="0,00" id="inp_${mid}_${day.id}_u" value="${u||''}" oninput="onVal('${mid}','${day.id}','u',this.value)">
+      </div>
+    </div>
+    <div class="d-inp-box b-gold">
+      <div class="d-inp-lbl">⛽ Combustível</div>
+      <div class="d-inp-row"><span class="d-inp-sym">R$</span>
+        <input class="d-inp${f>0?' vg':''}" type="number" min="0" step="0.01" placeholder="0,00" id="inp_${mid}_${day.id}_f" value="${f||''}" oninput="onVal('${mid}','${day.id}','f',this.value)">
+      </div>
+    </div>
+  </div>
+  <div class="d-result">
+    <span class="d-res-lbl">líquido do dia</span>
+    <span class="d-res-val ${rc}" id="dliq_${mid}_${day.id}">${rv}</span>
+  </div>
+</div>`;
+}
+
+function buildItems(mid,type){
+  const items=state.months[mid][type];
+  let h=items.map((item,i)=>`<div class="extra-item">
+    <input class="extra-desc-inp" type="text" placeholder="Descrição" value="${item.desc||''}" onchange="updItem('${mid}','${type}',${i},'desc',this.value)">
+    <input class="extra-val-inp" type="number" min="0" step="0.01" placeholder="0,00" value="${item.val||''}" oninput="updItem('${mid}','${type}',${i},'val',this.value)">
+    <button class="btn-del-extra" onclick="delItem('${mid}','${type}',${i})">×</button>
+  </div>`).join('');
+  h+=`<button class="btn-add-extra" onclick="addItem('${mid}','${type}')">+ Adicionar</button>`;
+  return h;
+}
+
+// ── Handlers ──
+function toggleWeek(e,mid,wid){if(e.target.closest('input'))return;document.getElementById('wk_'+mid+'_'+wid).classList.toggle('closed');}
+function toggleBody(id){const b=document.getElementById(id);if(b)b.classList.toggle('open');}
+function updParcela(mid,v){state.months[mid].parcela=parseFloat(v)||0;set('rLbl_'+mid,'Total disponível para parcela ('+brl(state.months[mid].parcela)+')');saveState();recalcMonth(mid);}
+function updMeta(mid,v){state.months[mid].meta=parseFloat(v)||600;set('goal_'+mid,'meta R$ '+Math.round(state.months[mid].meta));set('kNote_'+mid,'meta R$ '+Math.round(state.months[mid].meta));saveState();recalcMonth(mid);}
+function updWkP(mid,wid,f,v){const w=state.months[mid].weeks.find(x=>x.id===wid);if(w){w[f]=v;saveState();}}
+function updName(mid,did,v){state.months[mid].weeks.forEach(w=>{const d=w.days.find(x=>x.id===did);if(d)d.name=v;});saveState();}
+
+function cycleTag(mid,did){
+  let day;state.months[mid].weeks.forEach(w=>{const d=w.days.find(x=>x.id===did);if(d)day=d;});
+  if(!day)return;
+  if(day.holiday){day.holiday=false;day.extra=false;}
+  else if(day.extra){day.holiday=true;day.extra=false;}
+  else{day.extra=true;day.holiday=false;}
+  saveState();
+  const tag=document.getElementById('tag_'+mid+'_'+did);
+  const db=document.getElementById('db_'+mid+'_'+did);
+  if(tag){tag.className='d-tag '+(day.holiday?'holiday':day.extra?'extra':'pico');tag.textContent=day.holiday?'FERIADO':day.extra?'EXTRA':'PICO';}
+  if(db)db.className='day-blk'+(day.holiday?' off':'');
+}
+
+function onVal(mid,did,type,raw){
+  state.months[mid].vals[did+'_'+type]=raw;saveState();
+  const u=parseFloat(state.months[mid].vals[did+'_u'])||0;
+  const f=parseFloat(state.months[mid].vals[did+'_f'])||0;
+  const liq=u-f;
+  const dot=document.getElementById('dot_'+mid+'_'+did);
+  if(dot)dot.className='d-dot'+(u>0?' on':'');
+  const iu=document.getElementById('inp_'+mid+'_'+did+'_u');
+  const if_=document.getElementById('inp_'+mid+'_'+did+'_f');
+  if(iu)iu.className='d-inp'+(u>0?' vl':'');
+  if(if_)if_.className='d-inp'+(f>0?' vg':'');
+  const dr=document.getElementById('dliq_'+mid+'_'+did);
+  if(dr){if(u===0&&f===0){dr.textContent='—';dr.className='d-res-val zero';}else{dr.textContent=brl(liq);dr.className='d-res-val'+(liq<0?' neg':' pos');}}
+  recalcMonth(mid);
+}
+
+function addItem(mid,type){state.months[mid][type].push({id:Date.now(),desc:'',val:''});saveState();reItems(mid,type);recalcMonth(mid);}
+function delItem(mid,type,idx){state.months[mid][type].splice(idx,1);saveState();reItems(mid,type);recalcMonth(mid);}
+function updItem(mid,type,idx,f,v){if(state.months[mid][type][idx])state.months[mid][type][idx][f]=v;saveState();recalcMonth(mid);}
+function reItems(mid,type){const b=document.getElementById('despBody_'+mid);if(b){const o=b.classList.contains('open');b.innerHTML=buildItems(mid,type);if(o)b.classList.add('open');}}
+
+function resetMonth(mid){
+  if(!confirm('Limpar todos os dados de '+MONTHS.find(x=>x.id===mid).label+'?'))return;
+  state.months[mid].vals={};state.months[mid].extras=[];state.months[mid].despesas=[];
+  saveState();
+  const p=document.getElementById('page_'+mid);if(p){p.innerHTML=buildPage(mid);recalcMonth(mid);}
+}
+
+function recalcMonth(mid){
+  const ms=state.months[mid];
+  let tB=0,tF=0;
+  ms.weeks.forEach(week=>{
+    let wB=0,wF=0;
+    week.days.forEach(d=>{if(d.holiday)return;wB+=parseFloat(ms.vals[d.id+'_u'])||0;wF+=parseFloat(ms.vals[d.id+'_f'])||0;});
+    const wL=wB-wF;tB+=wB;tF+=wF;
+    set('wsB_'+mid+'_'+week.id,brlS(wB));set('wsF_'+mid+'_'+week.id,brlS(wF));set('wsL_'+mid+'_'+week.id,brlS(wL));set('wkT_'+mid+'_'+week.id,brlS(wL));
+    const chip=document.getElementById('wkC_'+mid+'_'+week.id);
+    if(chip){if(wB===0){chip.textContent='vazio';chip.className='wk-chip empty';}else if(wL>=120){chip.textContent='✓ ok';chip.className='wk-chip done';}else{chip.textContent='andando';chip.className='wk-chip going';}}
+  });
+  const tL=tB-tF;
+  const despTot=ms.despesas.reduce((a,x)=>(a+(parseFloat(x.val)||0)),0);
+  const falta=Math.max(0,ms.meta-tL);
+  const grand=tL+SALARIO-despTot;
+  const diff=grand-ms.parcela;
+  const pct=Math.min(100,tL/ms.meta*100);
+  set('hero_'+mid,brl(tL));set('pct_'+mid,Math.round(pct)+'%');
+  const fe=document.getElementById('fill_'+mid);if(fe)fe.style.width=pct.toFixed(1)+'%';
+  set('kUber_'+mid,brlS(tL));set('kFalta_'+mid,brlS(falta));
+  set('despTotal_'+mid,brlS(despTot));set('despCard_'+mid,brl(despTot));
+  set('rBruto_'+mid,brl(tB));set('rFuel_'+mid,'− '+brl(tF));set('rLiq_'+mid,brl(tL));set('rDesp_'+mid,'− '+brl(despTot));set('rTotal_'+mid,brl(grand));
+  const st=document.getElementById('rStatus_'+mid);
+  if(st){
+    if(tB===0){st.textContent='Aguardando lançamentos';st.className='result-status rs-idle';}
+    else if(grand>=ms.parcela){st.textContent='✓ Folga de '+brl(diff)+' após pagar a parcela';st.className='result-status rs-ok';}
+    else if(diff>-200){st.textContent='Faltam '+brl(Math.abs(diff))+' para cobrir a parcela';st.className='result-status rs-warn';}
+    else{st.textContent='⚠ Faltam '+brl(Math.abs(diff));st.className='result-status rs-danger';}
+  }
+  renderBottomNav();
+}
+
+function renderBottomNav(){
+  const idx=MONTHS.findIndex(x=>x.id===state.activeMonth);
+  set('bnavLabel',MONTHS[idx].label);
+  const prev=document.getElementById('bnavPrev'),next=document.getElementById('bnavNext');
+  if(prev)prev.className='bnav-btn'+(idx===0?' disabled':'');
+  if(next)next.className='bnav-btn'+(idx===MONTHS.length-1?' disabled':'');
+  const dotsEl=document.getElementById('bnavDots');
+  if(dotsEl)dotsEl.innerHTML=MONTHS.map((mo,i)=>{
+    const ms=state.months[mo.id];
+    const has=Object.values(ms.vals).some(v=>parseFloat(v)>0)||ms.despesas.length>0;
+    let c='bnav-dot';if(i===idx)c+=' cur';else if(has)c+=' filled';
+    return'<div class="'+c+'"></div>';
+  }).join('');
+}
+
+function navMonth(dir){
+  const idx=MONTHS.findIndex(x=>x.id===state.activeMonth);
+  const ni=idx+dir;if(ni<0||ni>=MONTHS.length)return;
+  switchMonth(MONTHS[ni].id);
+}
+
+function switchMonth(mid){
+  document.getElementById('page_'+state.activeMonth).classList.remove('active');
+  state.activeMonth=mid;
+  document.getElementById('page_'+mid).classList.add('active');
+  renderBottomNav();recalcMonth(mid);
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('tbDate').textContent=
+    new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+  const pc=document.getElementById('pagesContainer');
+  MONTHS.forEach(m=>{
+    const p=document.createElement('div');
+    p.className='page'+(m.id===state.activeMonth?' active':'');
+    p.id='page_'+m.id;p.innerHTML=buildPage(m.id);pc.appendChild(p);
+  });
+  recalcMonth(state.activeMonth);renderBottomNav();
+});
+</script>
+</body>
+</html>
